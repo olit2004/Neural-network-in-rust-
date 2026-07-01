@@ -1,4 +1,4 @@
-// Inside src/network.rs
+
 use crate::math::{relu, softmax, relu_derivative};
 use rand::Rng;
 
@@ -100,6 +100,20 @@ impl Layer {
         
         input_gradients
     }
+
+    pub fn save(&self, writer: &mut impl std::io::Write) -> std::io::Result<()> {
+        for row in &self.weights {
+            for &w in row {
+                writer.write_all(&w.to_le_bytes())?;
+            }
+        }
+        for &b in &self.biases {
+            writer.write_all(&b.to_le_bytes())?;
+        }
+        Ok(())
+    }
+
+
 }
 
 pub struct Network {
@@ -142,4 +156,14 @@ impl Network {
         self.forward(inputs);
         self.backward(targets, learning_rate);
     }
+
+    pub fn save(&self, path: &str) -> std::io::Result<()> {
+        let mut file = std::fs::File::create(path)?;
+        for layer in &self.layers {
+            layer.save(&mut file)?;
+        }
+        Ok(())
+    }
+
+
 }
