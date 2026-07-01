@@ -1,1 +1,0 @@
-/home/olit/Neural_nets_with_Rust/fashion_mnist_neural_net/target/debug/fashion_mnist_neural_net: /home/olit/Neural_nets_with_Rust/fashion_mnist_neural_net/src/dataset.rs /home/olit/Neural_nets_with_Rust/fashion_mnist_neural_net/src/main.rs /home/olit/Neural_nets_with_Rust/fashion_mnist_neural_net/src/math.rs /home/olit/Neural_nets_with_Rust/fashion_mnist_neural_net/src/network.rs

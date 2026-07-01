@@ -1,1 +1,11 @@
-/target
+# Ignore the large dataset files
+archive /
+archive/
+
+# Ignore Rust build artifacts
+target/
+fashion_mnist_neural_net/target/
+Xor_implementation/target/
+
+# Ignore final weights
+*.bin
