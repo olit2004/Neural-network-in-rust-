@@ -31,3 +31,46 @@ pub fn dot_product(a: &[f32], b: &[f32]) -> f32 {
     }
     a.iter().zip(b.iter()).map(|(x, y)| x * y).sum()
 }
+
+
+
+
+
+
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_dot_product() {
+        let a = vec![1.0, 2.0, 3.0];
+        let b = vec![4.0, 5.0, 6.0];
+        
+        let result = dot_product(&a, &b);
+        assert_eq!(result, 32.0);
+    }
+
+    #[test]
+    fn test_sigmoid() {
+        let result = sigmoid(0.0);
+       
+        assert_eq!(result, 0.5);
+    }
+
+    #[test]
+    fn test_sigmoid_derivative() {
+     
+        let result = sigmoid_derivative(0.5);
+        assert_eq!(result, 0.25);
+    }
+
+    #[test]
+    fn test_mean_square_loss() {
+        let predictions = vec![0.0, 1.0];
+        let targets = vec![1.0, 1.0];
+        
+        let result = mean_square_loss(&predictions, &targets);
+        assert_eq!(result, 0.5);
+    }
+}

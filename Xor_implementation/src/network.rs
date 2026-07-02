@@ -44,7 +44,7 @@ impl Layer {
                 sigmoid(z)
             })
             .collect();
-        self.outputs.clone()
+        self.outputs.clone()  // returns copy of the out put 
     }
 
     fn backward(&mut self, errors: &[f32], learning_rate: f32) -> Vec<f32> {
