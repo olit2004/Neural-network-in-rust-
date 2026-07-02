@@ -1,5 +1,7 @@
-use std::fs::File;
+use std::fs::{self, File};
 use std::io::{self, Read};
+use std::path::Path;
+use flate2::read::GzDecoder;
 
 pub struct Dataset {
     pub images: Vec<Vec<f32>>,
@@ -49,4 +51,40 @@ pub fn load_dataset(images_path: &str, labels_path: &str) -> io::Result<Dataset>
     }
 
     Ok(Dataset { images, labels })
+}
+
+pub fn download_file(url: &str, output_path: &str) -> Result<(), Box<dyn std::error::Error>> {
+    if Path::new(output_path).exists() {
+        return Ok(());
+    }
+
+    if let Some(parent) = Path::new(output_path).parent() {
+        fs::create_dir_all(parent)?;
+    }
+
+    println!("Downloading {}...", url);
+    let response = reqwest::blocking::get(url)?;
+    
+    println!("Extracting to {}...", output_path);
+    let mut decoder = GzDecoder::new(response);
+    let mut out_file = File::create(output_path)?;
+    io::copy(&mut decoder, &mut out_file)?;
+    
+    Ok(())
+}
+
+pub fn download_fashion_mnist(base_dir: &str) -> Result<(), Box<dyn std::error::Error>> {
+    let files = [
+        ("train-images-idx3-ubyte", "https://github.com/zalandoresearch/fashion-mnist/raw/master/data/fashion/train-images-idx3-ubyte.gz"),
+        ("train-labels-idx1-ubyte", "https://github.com/zalandoresearch/fashion-mnist/raw/master/data/fashion/train-labels-idx1-ubyte.gz"),
+        ("t10k-images-idx3-ubyte", "https://github.com/zalandoresearch/fashion-mnist/raw/master/data/fashion/t10k-images-idx3-ubyte.gz"),
+        ("t10k-labels-idx1-ubyte", "https://github.com/zalandoresearch/fashion-mnist/raw/master/data/fashion/t10k-labels-idx1-ubyte.gz"),
+    ];
+
+    for (filename, url) in files.iter() {
+        let output_path = format!("{}/{}", base_dir, filename);
+        download_file(url, &output_path)?;
+    }
+
+    Ok(())
 }

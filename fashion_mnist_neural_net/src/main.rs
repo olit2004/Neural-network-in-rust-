@@ -2,31 +2,41 @@ mod dataset;
 mod math;
 mod network;
 
-use crate::dataset::load_dataset;
+use crate::dataset::{load_dataset, download_fashion_mnist};
 use crate::network::Network;
 use crate::math::cross_entropy_loss;
 
 fn main() {
-    let train_images_path = "../archive /train-images-idx3-ubyte";
-    let train_labels_path = "../archive /train-labels-idx1-ubyte";
-    let test_images_path = "../archive /t10k-images-idx3-ubyte";
-    let test_labels_path = "../archive /t10k-labels-idx1-ubyte";
+    let dataset_dir = "../archive";
+    
+    if let Err(e) = download_fashion_mnist(dataset_dir) {
+        println!("Failed to download dataset: {}", e);
+        return;
+    }
+
+    let train_images_path = format!("{}/train-images-idx3-ubyte", dataset_dir);
+    let train_labels_path = format!("{}/train-labels-idx1-ubyte", dataset_dir);
+    let test_images_path = format!("{}/t10k-images-idx3-ubyte", dataset_dir);
+    let test_labels_path = format!("{}/t10k-labels-idx1-ubyte", dataset_dir);
 
     println!("Loading training data...");
-    let train_data = load_dataset(train_images_path, train_labels_path).expect("Failed to load train data");
+    let train_data = load_dataset(&train_images_path, &train_labels_path).expect("Failed to load train data");
     println!("Loading test data...");
-    let test_data = load_dataset(test_images_path, test_labels_path).expect("Failed to load test data");
+    let test_data = load_dataset(&test_images_path, &test_labels_path).expect("Failed to load test data");
 
     let mut args = std::env::args();
     let is_smoke_test = args.any(|arg| arg == "--smoke-test");
 
     let mut net = Network::new();
-    let epochs = if is_smoke_test { 1 } else { 5 };
+    let epochs = if is_smoke_test { 1 } else { 5};
     let learning_rate = 0.01;
 
     let train_subset_size = if is_smoke_test { 1000 } else { train_data.images.len() };
 
     let mut epoch_accuracies = Vec::new();
+
+
+
 
     for epoch in 1..=epochs {
         println!("\nStarting Epoch {}...", epoch);
